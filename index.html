@@ -1,0 +1,2031 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rodízio de Organistas</title>
+  <style>
+    :root {
+      --roxo-950: #240742;
+      --roxo-900: #3b0764;
+      --roxo-800: #4c1d95;
+      --roxo-700: #5b21b6;
+      --roxo-600: #6d28d9;
+      --roxo-500: #7c3aed;
+      --roxo-100: #f3e8ff;
+      --roxo-50: #faf5ff;
+      --roxo-borda: #dcc2fc;
+      --fundo: #f3f1f8;
+      --superficie: #ffffff;
+      --superficie-suave: #fbf9fe;
+      --texto: #1c1829;
+      --texto-sec: #5f5770;
+      --borda: #e4def0;
+      --perigo-bg: #fef2f2;
+      --perigo-borda: #fecaca;
+      --perigo-txt: #b91c1c;
+      --sombra-card: 0 8px 24px -8px rgba(36, 7, 66, 0.08), 0 1px 3px rgba(36, 7, 66, 0.04);
+      --sombra-btn: 0 6px 16px -4px rgba(91, 33, 182, 0.32);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 85% 0%, rgba(124, 58, 237, 0.07), transparent 42%),
+        radial-gradient(circle at 10% 100%, rgba(76, 29, 149, 0.05), transparent 45%),
+        var(--fundo);
+      color: var(--texto);
+      margin: 0;
+      padding: 24px 14px 48px;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app { max-width: 500px; margin: 0 auto; }
+
+    .app-header { text-align: center; margin-bottom: 18px; }
+
+    .app-badge {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--roxo-700);
+      background: var(--roxo-100);
+      border: 1px solid rgba(124, 58, 237, 0.16);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 7px;
+    }
+
+    .app-header h1 {
+      margin: 0;
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--roxo-950);
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+    }
+
+    .topo {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 16px;
+      background: var(--superficie);
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--borda);
+      box-shadow: var(--sombra-card);
+    }
+
+    .topo button {
+      height: 40px;
+      padding: 0 14px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.87rem;
+      font-family: inherit;
+      cursor: pointer;
+      background: transparent;
+      color: var(--texto-sec);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.18s ease;
+    }
+
+    .topo button:hover:not(.ativo) { background: var(--roxo-50); color: var(--roxo-800); }
+
+    .topo button.ativo {
+      background: linear-gradient(135deg, var(--roxo-600), var(--roxo-800));
+      color: #fff;
+      box-shadow: var(--sombra-btn);
+    }
+
+    .card {
+      background: var(--superficie);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 16px;
+      border: 1px solid var(--borda);
+      box-shadow: var(--sombra-card);
+    }
+
+    .card:last-child { margin-bottom: 0; }
+
+    h2 {
+      margin: 0 0 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #efeaf7;
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--roxo-950);
+      letter-spacing: -0.015em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h2::before {
+      content: '';
+      display: inline-block;
+      width: 4px;
+      height: 15px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, var(--roxo-500), var(--roxo-800));
+      flex-shrink: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 0.77rem;
+      font-weight: 700;
+      color: var(--texto-sec);
+      margin: 14px 0 6px;
+      letter-spacing: 0.01em;
+    }
+
+    .card > label:first-of-type { margin-top: 0; }
+
+    input, select {
+      width: 100%;
+      height: 42px;
+      padding: 0 13px;
+      border: 1.5px solid var(--borda);
+      border-radius: 11px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      color: var(--texto);
+      background: var(--superficie-suave);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      background: #fff;
+      border-color: var(--roxo-600);
+      box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.12);
+    }
+
+    .dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 6px; }
+
+    .dias label {
+      margin: 0;
+      height: 38px;
+      padding: 0 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: #f6f3fb;
+      border: 1.5px solid var(--borda);
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--texto-sec);
+      user-select: none;
+      transition: all 0.16s ease;
+    }
+
+    .dias label:hover { border-color: var(--roxo-borda); color: var(--roxo-800); background: var(--roxo-50); }
+    .dias input { display: none; }
+
+    .dias label:has(input:checked) {
+      background: linear-gradient(135deg, var(--roxo-600), var(--roxo-800));
+      border-color: var(--roxo-800);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(91, 33, 182, 0.22);
+    }
+
+    .check-linha {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      margin-top: 14px;
+      padding: 10px 14px;
+      background: var(--roxo-50);
+      border: 1px solid var(--roxo-borda);
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--roxo-950);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .check-linha:hover { background: var(--roxo-100); }
+    .check-linha input { width: 18px; height: 18px; margin: 0; flex-shrink: 0; accent-color: var(--roxo-700); cursor: pointer; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+    .add-org-row { display: grid; grid-template-columns: 1fr 44px; gap: 8px; margin-top: 4px; align-items: center; }
+
+    .btn-add {
+      width: 44px;
+      height: 42px;
+      padding: 0;
+      border: none;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--roxo-600), var(--roxo-800));
+      color: #fff;
+      font-weight: 700;
+      font-size: 1.25rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(91, 33, 182, 0.22);
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .btn-add:hover { opacity: 0.95; }
+    .btn-add:active { transform: scale(0.96); }
+
+    .lista-org-adm {
+      margin-top: 10px;
+      border: 1.5px dashed var(--roxo-borda);
+      background: var(--roxo-50);
+      border-radius: 13px;
+      padding: 10px;
+      min-height: 54px;
+    }
+
+    .org-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #fff;
+      border: 1px solid var(--borda);
+      border-radius: 10px;
+      padding: 8px 11px;
+      margin-bottom: 6px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--texto);
+    }
+
+    .org-item:last-child { margin-bottom: 0; }
+    .org-acoes { display: flex; gap: 5px; flex-shrink: 0; }
+
+    .btn-mini {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border: 1px solid #dfd4f5;
+      border-radius: 7px;
+      background: var(--roxo-100);
+      color: var(--roxo-800);
+      font-weight: 700;
+      font-size: 0.82rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-mini:hover { background: #e9d5ff; }
+    .btn-mini.del { background: var(--perigo-bg); border-color: var(--perigo-borda); color: var(--perigo-txt); }
+    .btn-mini.del:hover { background: #fee2e2; }
+
+    .btn-salvar {
+      width: 100%;
+      height: 44px;
+      margin-top: 18px;
+      padding: 0 16px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--roxo-600), var(--roxo-800));
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.92rem;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--sombra-btn);
+      transition: transform 0.14s ease, box-shadow 0.18s ease;
+    }
+
+    .btn-salvar:hover { box-shadow: 0 8px 20px -4px rgba(76, 29, 149, 0.4); }
+    .btn-salvar:active { transform: scale(0.99); }
+
+    .btn-secundario {
+      width: 100%;
+      height: 40px;
+      margin-top: 8px;
+      padding: 0 14px;
+      border: 1.5px solid var(--roxo-borda);
+      border-radius: 11px;
+      background: var(--roxo-50);
+      color: var(--roxo-800);
+      font-weight: 700;
+      font-size: 0.84rem;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-secundario:hover { background: var(--roxo-100); }
+
+    .btn-editar, .btn-excluir {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.76rem;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-editar { border: 1px solid var(--roxo-borda); background: var(--roxo-50); color: var(--roxo-800); }
+    .btn-editar:hover { background: var(--roxo-100); }
+    .btn-excluir { border: 1px solid var(--perigo-borda); background: var(--perigo-bg); color: var(--perigo-txt); }
+    .btn-excluir:hover { background: #fee2e2; }
+
+    .lista-comuns { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 8px; }
+
+    .chip-comum {
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: 11px;
+      border: 1.5px solid var(--borda);
+      background: var(--superficie-suave);
+      color: var(--roxo-900);
+      font-weight: 700;
+      font-size: 0.83rem;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      line-height: 1.2;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .chip-comum:hover { border-color: var(--roxo-500); background: var(--roxo-50); }
+
+    .chip-comum.selecionada {
+      background: linear-gradient(135deg, var(--roxo-600), var(--roxo-800));
+      border-color: var(--roxo-800);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(91, 33, 182, 0.24);
+    }
+
+    .mes-titulo {
+      background: linear-gradient(135deg, var(--roxo-800), var(--roxo-600));
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin: 18px 0 10px;
+      box-shadow: 0 3px 10px rgba(76, 29, 149, 0.16);
+    }
+
+    .mes-titulo:first-child { margin-top: 0; }
+
+    .culto-item {
+      display: grid;
+      grid-template-columns: 106px 1fr;
+      align-items: center;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      background: var(--superficie-suave);
+      border: 1px solid #e6e0f2;
+      border-left: 3.5px solid var(--roxo-600);
+      border-radius: 12px;
+      gap: 12px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .culto-item:hover { background: #fff; border-color: var(--roxo-borda); border-left-color: var(--roxo-800); }
+    .culto-item:last-child { margin-bottom: 0; }
+
+    .data-dia {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      width: 100%;
+      font-weight: 800;
+      font-size: 0.78rem;
+      color: var(--roxo-950);
+      background: var(--roxo-100);
+      border: 1px solid rgba(124, 58, 237, 0.18);
+      padding: 6px 8px;
+      border-radius: 9px;
+      white-space: nowrap;
+    }
+
+    .dia-semana-pill {
+      font-size: 0.63rem;
+      font-weight: 800;
+      color: var(--roxo-800);
+      background: rgba(255, 255, 255, 0.9);
+      padding: 2px 5px;
+      border-radius: 5px;
+      letter-spacing: 0.02em;
+    }
+
+    .funcoes-box { display: flex; flex-direction: column; gap: 5px; width: 100%; min-width: 0; }
+    .funcao-linha { display: grid; grid-template-columns: 74px 1fr; align-items: center; gap: 8px; font-size: 0.86rem; min-height: 22px; }
+
+    .tag-funcao {
+      font-size: 0.62rem;
+      font-weight: 800;
+      color: var(--roxo-800);
+      background: var(--roxo-50);
+      border: 1px solid #e2d2fa;
+      padding: 3px 6px;
+      border-radius: 7px;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .organista {
+      font-weight: 700;
+      font-size: 0.87rem;
+      line-height: 1.25;
+      color: var(--roxo-950);
+      letter-spacing: -0.01em;
+      text-align: left;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .item-adm {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 13px;
+      margin-bottom: 8px;
+      background: var(--superficie-suave);
+      border: 1px solid var(--borda);
+      border-radius: 12px;
+      font-size: 0.88rem;
+      gap: 10px;
+    }
+
+    .item-adm:last-child { margin-bottom: 0; }
+    .item-adm b { display: inline-block; color: var(--roxo-950); margin-bottom: 2px; }
+    .item-adm small { color: var(--texto-sec); font-size: 0.77rem; line-height: 1.35; }
+    .msg { text-align: center; color: var(--texto-sec); font-size: 0.83rem; margin-top: 10px; font-weight: 600; line-height: 1.4; }
+    .msg.alerta { color: var(--perigo-txt); }
+
+    .modal-senha-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 10, 50, 0.52);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-senha-backdrop.aberto { display: flex; }
+
+    .modal-senha-card {
+      width: 100%;
+      max-width: 370px;
+      background: var(--superficie);
+      border: 1px solid var(--roxo-borda);
+      border-radius: 20px;
+      padding: 24px 22px;
+      box-shadow: 0 24px 50px -12px rgba(59, 7, 100, 0.35);
+      text-align: center;
+    }
+
+    .modal-senha-icone {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 12px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--roxo-100), #e9d5ff);
+      border: 1px solid var(--roxo-borda);
+      color: var(--roxo-800);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .modal-senha-card h3 { margin: 0 0 6px; font-size: 1.08rem; font-weight: 800; color: var(--roxo-950); letter-spacing: -0.015em; }
+    .modal-senha-card p { margin: 0 0 16px; font-size: 0.83rem; color: var(--texto-sec); line-height: 1.4; }
+    .modal-senha-card input { text-align: center; font-size: 1.05rem; font-weight: 700; letter-spacing: 0.25em; padding: 0 14px; }
+    .modal-senha-erro { min-height: 18px; margin-top: 8px; font-size: 0.78rem; font-weight: 700; color: var(--perigo-txt); }
+    .modal-senha-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+
+    .modal-senha-acoes button {
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 11px;
+      font-weight: 700;
+      font-size: 0.87rem;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-cancelar-senha { border: 1.5px solid var(--borda); background: var(--superficie-suave); color: var(--texto-sec); }
+    .btn-cancelar-senha:hover { background: var(--roxo-50); color: var(--roxo-950); }
+    .btn-confirmar-senha { border: none; background: linear-gradient(135deg, var(--roxo-600), var(--roxo-800)); color: #fff; box-shadow: var(--sombra-btn); }
+    .btn-confirmar-senha:hover { opacity: 0.96; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <span class="app-badge">Gestão de Escalas</span>
+      <h1>Rodízio de Organistas</h1>
+    </header>
+
+    <div class="topo">
+      <button id="btn-ver" class="" onclick="mostrarTela('ver')">Ver Rodízio</button>
+      <button id="btn-adm" onclick="mostrarTela('adm')" class="ativo">Painel ADM</button>
+    </div>
+
+    <div id="tela-ver" style="display: none;">
+      <div class="card">
+        <h2>Escolha a Comum</h2>
+        <div id="lista-chips-comuns" class="lista-comuns">
+        <button type="button" class="chip-comum " onclick="selecionarComum('Central')">Central</button>
+      
+        <button type="button" class="chip-comum selecionada" onclick="selecionarComum('Alto da Jacobina')">Alto da Jacobina</button>
+      
+        <button type="button" class="chip-comum " onclick="selecionarComum('RJM - Central')">RJM - Central</button>
+      </div>
+      </div>
+
+      <div class="card">
+        <h2>Dias de Culto e Organistas</h2>
+        <div id="escala-resultado"><div class="mes-titulo">Janeiro / 2027</div>
+                  <div class="culto-item">
+                    <span class="data-dia">04/01 <span class="dia-semana-pill">SEG</span></span>
+                    <div class="funcoes-box">
+                      <div class="funcao-linha"><span class="tag-funcao">Culto</span><span class="organista">Raquel</span></div>
+                    </div>
+                  </div>
+                  <div class="culto-item">
+                    <span class="data-dia">11/01 <span class="dia-semana-pill">SEG</span></span>
+                    <div class="funcoes-box">
+                      <div class="funcao-linha"><span class="tag-funcao">Culto</span><span class="organista">Sarah</span></div>
+                    </div>
+                  </div>
+                  <div class="culto-item">
+                    <span class="data-dia">18/01 <span class="dia-semana-pill">SEG</span></span>
+                    <div class="funcoes-box">
+                      <div class="funcao-linha"><span class="tag-funcao">Culto</span><span class="organista">Janiliane</span></div>
+                    </div>
+                  </div>
+                  <div class="culto-item">
+                    <span class="data-dia">25/01 <span class="dia-semana-pill">SEG</span></span>
+                    <div class="funcoes-box">
+                      <div class="funcao-linha"><span class="tag-funcao">Culto</span><span class="organista">Luna</span></div>
+                    </div>
+                  </div><div class="mes-titulo">Fevereiro / 2027</div>
+                  <div class="culto-item">
+                    <span class="data-dia">01/02 <span class="dia-semana-pill">SEG</span></span>
+                    <div class="funcoes-box">
+                      <div class="funcao-linha"><span class="tag-funcao">Culto</span><span class="organista">Ceilsa</span></div>
+                    </div>
+                  </div>
+                  <div class="culto-item">
+                    <span class="data-dia">08/02 <span class="dia-semana-pill">SEG</span></span>
+                    <div class="funcoes-box">
+                      <div class="funcao-linha"><span class="tag-funcao">Culto</span><span class="organista">Sarah</span></div>
+                    </div>
+                  </div>
+                  <div class="culto-item">
+                    <span class="data-dia">15/02 <span class="dia-semana-pill">SEG</span></span>
+                    <div class="funcoes-box">
+                      <div class="funcao-linha"><span class="tag-funcao">Culto</span><span class="organista">Cristiane</span></div>
+                    </div>
+                  </div>
+                  <div class="culto-item">
+                    <span class="data-dia">22/02 <span class="dia-semana-pill">SEG</span></span>
+                    <div class="funcoes-box">
+                      <div class="funcao-linha"><span class="tag-funcao">Culto</span><span class="organista">Heloísa</span></div>
+                    </div>
+                  </div><div class="mes-titulo">Março / 2027</div>
+                  <div class="culto-item">
+                    <span class="data-dia">01/03 <span class="dia-semana-pill">SEG</span></span>
+                    <div class="funcoes-box">
+                      <div class="funcao-linha"><span class="tag-funcao">Culto</span><span class="organista">Raquel</span></div>
+                    </div>
+                  </div>
+                  <div class="culto-item">
+                    <span class="data-dia">08/03 <span class="dia-semana-pill">SEG</span></span>
+                    <div class="funcoes-box">
+                      <div class="funcao-linha"><span class="tag-funcao">Culto</span><span class="organista">Luna</span></div>
+                    </div>
+                  </div>
+                  <div class="culto-item">
+                    <span class="data-dia">15/03 <span class="dia-semana-pill">SEG</span></span>
+                    <div class="funcoes-box">
+                      <div class="funcao-linha"><span class="tag-funcao">Culto</span><span class="organista">Janiliane</span></div>
+                    </div>
+                  </div>
+                  <div class="culto-item">
+                    <span class="data-dia">22/03 <span class="dia-semana-pill">SEG</span></span>
+                    <div class="funcoes-box">
+                      <div class="funcao-linha"><span class="tag-funcao">Culto</span><span class="organista">Ceilsa</span></div>
+                    </div>
+                  </div>
+                  <div class="culto-item">
+                    <span class="data-dia">29/03 <span class="dia-semana-pill">SEG</span></span>
+                    <div class="funcoes-box">
+                      <div class="funcao-linha"><span class="tag-funcao">Culto</span><span class="organista">Cristiane</span></div>
+                    </div>
+                  </div></div>
+      </div>
+    </div>
+
+    <div id="tela-adm" style="display: block;">
+      <div class="card">
+        <h2>Cadastrar / Organizar Comum</h2>
+
+        <label>Nome da Comum</label>
+        <input type="text" id="adm-nome" placeholder="Ex: Central">
+
+        <label>Dias de Culto</label>
+        <div class="dias" id="adm-dias">
+          <label><input type="checkbox" value="0">Dom</label>
+          <label><input type="checkbox" value="1">Seg</label>
+          <label><input type="checkbox" value="2">Ter</label>
+          <label><input type="checkbox" value="3">Qua</label>
+          <label><input type="checkbox" value="4">Qui</label>
+          <label><input type="checkbox" value="5">Sex</label>
+          <label><input type="checkbox" value="6">Sáb</label>
+        </div>
+
+        <label class="check-linha">
+          <input type="checkbox" id="adm-meia-hora" checked=""> Separar escala de Meia Hora e Culto
+        </label>
+
+        <label>Organistas (use as setas para organizar a ordem)</label>
+        <div class="add-org-row">
+          <input type="text" id="adm-nova-org" placeholder="Nome (ou vários separados por vírgula)" onkeydown="if(event.key==='Enter'){event.preventDefault();adicionarOrg();}">
+          <button type="button" class="btn-add" onclick="adicionarOrg()">+</button>
+        </div>
+        <div id="adm-lista-orgs" class="lista-org-adm">
+        <div class="org-item">
+          <span>1. Cristiane</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(0, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(0, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(0)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>2. Luna</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(1, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(1, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(1)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>3. Vitória</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(2, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(2, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(2)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>4. Ceilsa</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(3, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(3, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(3)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>5. Ceilsa</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(4, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(4, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(4)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>6. Sarah</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(5, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(5, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(5)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>7. Sarah</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(6, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(6, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(6)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>8. Heloísa</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(7, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(7, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(7)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>9. Luna</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(8, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(8, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(8)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>10. Cristiane</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(9, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(9, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(9)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>11. Heloísa</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(10, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(10, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(10)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>12. Janiliane</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(11, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(11, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(11)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>13. Janiliane</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(12, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(12, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(12)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>14. Sarah</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(13, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(13, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(13)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>15. Cristiane</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(14, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(14, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(14)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>16. Ceilsa</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(15, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(15, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(15)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>17. Vitória</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(16, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(16, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(16)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>18. Luna</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(17, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(17, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(17)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>19. Ceilsa</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(18, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(18, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(18)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>20. Cristiane</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(19, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(19, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(19)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>21. Sarah</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(20, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(20, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(20)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>22. Janiliane</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(21, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(21, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(21)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>23. Luna</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(22, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(22, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(22)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>24. Heloísa</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(23, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(23, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(23)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>25. Heloísa</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(24, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(24, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(24)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>26. Sarah</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(25, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(25, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(25)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>27. Janiliane</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(26, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(26, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(26)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>28. Luna</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(27, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(27, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(27)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>29. Cristiane</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(28, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(28, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(28)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>30. Ceilsa</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(29, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(29, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(29)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>31. Vitória</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(30, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(30, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(30)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>32. Janiliane</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(31, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(31, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(31)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>33. Sarah</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(32, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(32, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(32)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>34. Heloísa</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(33, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(33, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(33)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>35. Luna</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(34, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(34, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(34)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>36. Luna</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(35, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(35, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(35)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>37. Ceilsa</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(36, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(36, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(36)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>38. Cristiane</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(37, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(37, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(37)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>39. Heloísa</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(38, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(38, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(38)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>40. Sarah</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(39, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(39, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(39)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>41. Janiliane</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(40, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(40, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(40)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>42. Heloísa</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(41, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(41, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(41)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>43. Cristiane</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(42, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(42, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(42)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>44. Ceilsa</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(43, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(43, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(43)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>45. Vitória</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(44, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(44, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(44)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>46. Janiliane</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(45, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(45, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(45)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>47. Ceilsa</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(46, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(46, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(46)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>48. Cristiane</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(47, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(47, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(47)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>49. Heloísa</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(48, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(48, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(48)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>50. Ceilsa</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(49, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(49, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(49)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>51. Sarah</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(50, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(50, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(50)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>52. Luna</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(51, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(51, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(51)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>53. Heloísa</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(52, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(52, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(52)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>54. Janiliane</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(53, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(53, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(53)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>55. Janiliane</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(54, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(54, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(54)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>56. Sarah</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(55, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(55, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(55)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>57. Luna</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(56, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(56, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(56)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>58. Heloísa</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(57, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(57, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(57)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>59. Cristiane</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(58, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(58, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(58)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>60. Ceilsa</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(59, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(59, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(59)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>61. Vitória</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(60, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(60, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(60)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>62. Cristiane</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(61, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(61, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(61)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>63. Sarah</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(62, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(62, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(62)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>64. Luna</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(63, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(63, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(63)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>65. Ceilsa</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(64, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(64, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(64)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>66. Heloísa</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(65, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(65, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(65)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>67. Heloísa</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(66, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(66, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(66)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>68. Janiliane</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(67, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(67, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(67)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>69. Janiliane</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(68, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(68, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(68)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>70. Sarah</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(69, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(69, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(69)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>71. Vitória</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(70, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(70, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(70)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>72. Cristiane</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(71, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(71, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(71)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>73. Sarah</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(72, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(72, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(72)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>74. Luna</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(73, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(73, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(73)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>75. Ceilsa</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(74, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(74, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(74)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>76. Ceilsa</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(75, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(75, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(75)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>77. Cristiane</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(76, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(76, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(76)" title="Remover">×</button>
+          </div>
+        </div>
+      
+        <div class="org-item">
+          <span>78. Heloísa</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(77, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(77, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(77)" title="Remover">×</button>
+          </div>
+        </div>
+      </div>
+
+        <div class="grid-2">
+          <div>
+            <label>Mês Início</label>
+            <select id="adm-mes-ini"><option value="0">Janeiro</option><option value="1">Fevereiro</option><option value="2">Março</option><option value="3">Abril</option><option value="4">Maio</option><option value="5">Junho</option><option value="6">Julho</option><option value="7">Agosto</option><option value="8">Setembro</option><option value="9">Outubro</option><option value="10">Novembro</option><option value="11">Dezembro</option></select>
+          </div>
+          <div>
+            <label>Ano Início</label>
+            <input type="number" id="adm-ano-ini">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>Mês Fim</label>
+            <select id="adm-mes-fim"><option value="0">Janeiro</option><option value="1">Fevereiro</option><option value="2">Março</option><option value="3">Abril</option><option value="4">Maio</option><option value="5">Junho</option><option value="6">Julho</option><option value="7">Agosto</option><option value="8">Setembro</option><option value="9">Outubro</option><option value="10">Novembro</option><option value="11">Dezembro</option></select>
+          </div>
+          <div>
+            <label>Ano Fim</label>
+            <input type="number" id="adm-ano-fim">
+          </div>
+        </div>
+
+        <button type="button" class="btn-salvar" onclick="salvarComum()">Salvar no Rodízio</button>
+        <button type="button" class="btn-secundario" onclick="baixarScriptAtualizado()">Baixar HTML Atualizado para o GitHub</button>
+
+        <div id="adm-feedback" class="msg">Editando "Central". Clique em "Salvar no Rodízio" para guardar.</div>
+        <div id="storage-aviso" class="msg alerta" style="display:none;"></div>
+      </div>
+
+      <div class="card">
+        <h2>Comuns Cadastradas</h2>
+        <div id="adm-lista-comuns">
+          <div class="item-adm">
+            <div>
+              <b>Central</b><br>
+              <small>DOM, TER, SEX • Meia Hora + Culto • 78 organista(s)</small>
+            </div>
+            <div style="display:flex; gap:6px; flex-shrink:0;">
+              <button type="button" class="btn-editar" onclick="editarComum('Central')">Editar</button>
+              <button type="button" class="btn-excluir" onclick="excluirComum('Central')">Excluir</button>
+            </div>
+          </div>
+          <div class="item-adm">
+            <div>
+              <b>Alto da Jacobina</b><br>
+              <small>SEG • Apenas Culto • 13 organista(s)</small>
+            </div>
+            <div style="display:flex; gap:6px; flex-shrink:0;">
+              <button type="button" class="btn-editar" onclick="editarComum('Alto da Jacobina')">Editar</button>
+              <button type="button" class="btn-excluir" onclick="excluirComum('Alto da Jacobina')">Excluir</button>
+            </div>
+          </div>
+          <div class="item-adm">
+            <div>
+              <b>RJM - Central</b><br>
+              <small>DOM • Meia Hora + Culto • 26 organista(s)</small>
+            </div>
+            <div style="display:flex; gap:6px; flex-shrink:0;">
+              <button type="button" class="btn-editar" onclick="editarComum('RJM - Central')">Editar</button>
+              <button type="button" class="btn-excluir" onclick="excluirComum('RJM - Central')">Excluir</button>
+            </div>
+          </div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-senha" class="modal-senha-backdrop" onclick="if(event.target===this)fecharModalSenha()">
+    <div class="modal-senha-card">
+      <div class="modal-senha-icone">🔒</div>
+      <h3>Acesso ao Painel ADM</h3>
+      <p>Digite a senha para gerenciar comuns e a ordem das organistas.</p>
+      <input type="password" id="input-senha-adm" placeholder="••••" autocomplete="off" onkeydown="if(event.key==='Enter')confirmarSenhaAdm()">
+      <div id="erro-senha-adm" class="modal-senha-erro"></div>
+      <div class="modal-senha-acoes">
+        <button type="button" class="btn-cancelar-senha" onclick="fecharModalSenha()">Cancelar</button>
+        <button type="button" class="btn-confirmar-senha" onclick="confirmarSenhaAdm()">Entrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CHAVE = 'rodizio_organistas_v4';
+    const SENHA_ADM = '123';
+    const DIAS_CURTOS = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
+    const MESES = [
+      'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+      'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+    ];
+    const hoje = new Date();
+    const anoPadrao = hoje.getFullYear();
+
+    // DADOS_PADRAO_INICIO
+    const DADOS_PADRAO = {
+      "comuns": [
+            {
+                  "nome": "Central",
+                  "dias": [
+                        0,
+                        2,
+                        5
+                  ],
+                  "temMeiaHora": true,
+                  "organistas": [
+                        "Cristiane",
+                        "Luna",
+                        "Vitória",
+                        "Ceilsa",
+                        "Ceilsa",
+                        "Sarah",
+                        "Sarah",
+                        "Heloísa",
+                        "Luna",
+                        "Cristiane",
+                        "Heloísa",
+                        "Janiliane",
+                        "Janiliane",
+                        "Sarah",
+                        "Cristiane",
+                        "Ceilsa",
+                        "Vitória",
+                        "Luna",
+                        "Ceilsa",
+                        "Cristiane",
+                        "Sarah",
+                        "Janiliane",
+                        "Luna",
+                        "Heloísa",
+                        "Heloísa",
+                        "Sarah",
+                        "Janiliane",
+                        "Luna",
+                        "Cristiane",
+                        "Ceilsa",
+                        "Vitória",
+                        "Janiliane",
+                        "Sarah",
+                        "Heloísa",
+                        "Luna",
+                        "Luna",
+                        "Ceilsa",
+                        "Cristiane",
+                        "Heloísa",
+                        "Sarah",
+                        "Janiliane",
+                        "Heloísa",
+                        "Cristiane",
+                        "Ceilsa",
+                        "Vitória",
+                        "Janiliane",
+                        "Ceilsa",
+                        "Cristiane",
+                        "Heloísa",
+                        "Ceilsa",
+                        "Sarah",
+                        "Luna",
+                        "Heloísa",
+                        "Janiliane",
+                        "Janiliane",
+                        "Sarah",
+                        "Luna",
+                        "Heloísa",
+                        "Cristiane",
+                        "Ceilsa",
+                        "Vitória",
+                        "Cristiane",
+                        "Sarah",
+                        "Luna",
+                        "Ceilsa",
+                        "Heloísa",
+                        "Heloísa",
+                        "Janiliane",
+                        "Janiliane",
+                        "Sarah",
+                        "Vitória",
+                        "Cristiane",
+                        "Sarah",
+                        "Luna",
+                        "Ceilsa",
+                        "Ceilsa",
+                        "Cristiane",
+                        "Heloísa"
+                  ],
+                  "mesIni": 0,
+                  "anoIni": 2027,
+                  "mesFim": 2,
+                  "anoFim": 2027
+            },
+            {
+                  "nome": "Alto da Jacobina",
+                  "dias": [
+                        1
+                  ],
+                  "temMeiaHora": false,
+                  "organistas": [
+                        "Raquel",
+                        "Sarah",
+                        "Janiliane",
+                        "Luna",
+                        "Ceilsa",
+                        "Sarah",
+                        "Cristiane",
+                        "Heloísa",
+                        "Raquel",
+                        "Luna",
+                        "Janiliane",
+                        "Ceilsa",
+                        "Cristiane"
+                  ],
+                  "mesIni": 0,
+                  "anoIni": 2027,
+                  "mesFim": 2,
+                  "anoFim": 2027
+            },
+            {
+                  "nome": "RJM - Central",
+                  "dias": [
+                        0
+                  ],
+                  "temMeiaHora": true,
+                  "organistas": [
+                        "Sarah",
+                        "Vitória",
+                        "Luna",
+                        "Sarah",
+                        "Heloísa",
+                        "Luna",
+                        "Vitória",
+                        "Heloísa",
+                        "Sarah",
+                        "Vitória",
+                        "Heloísa",
+                        "Sarah",
+                        "Vitória",
+                        "Luna",
+                        "Luna",
+                        "Heloísa",
+                        "Sarah",
+                        "Vitória",
+                        "Heloísa",
+                        "Sarah",
+                        "Vitória",
+                        "Luna",
+                        "Luna",
+                        "Heloísa",
+                        "Sarah",
+                        "Vitória"
+                  ],
+                  "mesIni": 0,
+                  "anoIni": 2027,
+                  "mesFim": 2,
+                  "anoFim": 2027
+            }
+      ],
+      "selecionada": "Central"
+};
+    // DADOS_PADRAO_FIM
+
+    let storageDisponivel = true;
+
+    function escaparHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escaparJsArg(str) {
+      return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    function carregarDados() {
+      try {
+        const raw = localStorage.getItem(CHAVE);
+        if (!raw) return JSON.parse(JSON.stringify(DADOS_PADRAO));
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.comuns)) {
+          return JSON.parse(JSON.stringify(DADOS_PADRAO));
+        }
+        return parsed;
+      } catch (err) {
+        storageDisponivel = false;
+        return JSON.parse(JSON.stringify(DADOS_PADRAO));
+      }
+    }
+
+    let dados = carregarDados();
+    let orgsTemp = [];
+    let admLiberado = false;
+
+    function gerarHtmlAtualizado() {
+      const jsonFormatado = JSON.stringify(dados, null, 6).replace(/<\//g, '<\\/');
+      let htmlFonte = document.documentElement.outerHTML;
+
+      htmlFonte = htmlFonte
+        .replace(/<pre[^>]*><code>/gi, '')
+        .replace(/<\/code><\/pre>/gi, '');
+
+      const blocoPadraoRegex = /(\/\/ DADOS_PADRAO_INICIO[\s\S]*?const DADOS_PADRAO = )[\s\S]*?(;\s*\/\/ DADOS_PADRAO_FIM)/;
+
+      if (blocoPadraoRegex.test(htmlFonte)) {
+        htmlFonte = htmlFonte.replace(blocoPadraoRegex, `$1${jsonFormatado}$2`);
+      } else {
+        htmlFonte = htmlFonte.replace(
+          /const DADOS_PADRAO = \{[\s\S]*?\n\s*\};/,
+          `const DADOS_PADRAO = ${jsonFormatado};`
+        );
+      }
+
+      return '<!DOCTYPE html>\n' + htmlFonte;
+    }
+
+    function baixarScriptAtualizado() {
+      try {
+        const codigo = gerarHtmlAtualizado();
+        const blob = new Blob([codigo], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        const fb = document.getElementById('adm-feedback');
+        if (fb) fb.textContent = 'Arquivo "index.html" baixado com as alterações salvas!';
+      } catch (err) {
+        const fb = document.getElementById('adm-feedback');
+        if (fb) fb.textContent = 'Não foi possível gerar o arquivo para download.';
+      }
+    }
+
+    function atualizarAvisoStorage() {
+      const aviso = document.getElementById('storage-aviso');
+      if (!aviso) return;
+      if (!storageDisponivel) {
+        aviso.style.display = 'block';
+        aviso.textContent = 'Aviso: o navegador bloqueou o salvamento permanente (localStorage). As alterações ficam apenas enquanto esta aba estiver aberta.';
+      } else {
+        aviso.style.display = 'none';
+        aviso.textContent = '';
+      }
+    }
+
+    function preencherMeses() {
+      const opts = MESES.map((m, i) => `<option value="${i}">${m}</option>`).join('');
+      document.getElementById('adm-mes-ini').innerHTML = opts;
+      document.getElementById('adm-mes-fim').innerHTML = opts;
+      document.getElementById('adm-mes-ini').value = 0;
+      document.getElementById('adm-ano-ini').value = 2027;
+      document.getElementById('adm-mes-fim').value = 2;
+      document.getElementById('adm-ano-fim').value = 2027;
+    }
+
+    function persistir(baixarArquivo = false) {
+      try {
+        localStorage.setItem(CHAVE, JSON.stringify(dados));
+        storageDisponivel = true;
+      } catch (err) {
+        storageDisponivel = false;
+      }
+      atualizarAvisoStorage();
+      if (baixarArquivo) {
+        baixarScriptAtualizado();
+      }
+    }
+
+    function abrirModalSenha() {
+      const modal = document.getElementById('modal-senha');
+      const input = document.getElementById('input-senha-adm');
+      document.getElementById('erro-senha-adm').textContent = '';
+      input.value = '';
+      modal.classList.add('aberto');
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function fecharModalSenha() {
+      document.getElementById('modal-senha').classList.remove('aberto');
+      document.getElementById('erro-senha-adm').textContent = '';
+    }
+
+    function confirmarSenhaAdm() {
+      const input = document.getElementById('input-senha-adm');
+      const erro = document.getElementById('erro-senha-adm');
+      if (input.value === SENHA_ADM) {
+        admLiberado = true;
+        fecharModalSenha();
+        ativarTela('adm');
+      } else {
+        erro.textContent = 'Senha incorreta. Tente novamente.';
+        input.value = '';
+        input.focus();
+      }
+    }
+
+    function ativarTela(tela) {
+      document.getElementById('tela-ver').style.display = tela === 'ver' ? 'block' : 'none';
+      document.getElementById('tela-adm').style.display = tela === 'adm' ? 'block' : 'none';
+      document.getElementById('btn-ver').classList.toggle('ativo', tela === 'ver');
+      document.getElementById('btn-adm').classList.toggle('ativo', tela === 'adm');
+      if (tela === 'ver') renderizarRodizio();
+      if (tela === 'adm') {
+        renderizarOrgsTemp();
+        renderizarListaAdm();
+        atualizarAvisoStorage();
+      }
+    }
+
+    function mostrarTela(tela) {
+      if (tela === 'adm' && !admLiberado) {
+        abrirModalSenha();
+        return;
+      }
+      ativarTela(tela);
+    }
+
+    function adicionarOrg() {
+      const input = document.getElementById('adm-nova-org');
+      const texto = input.value.trim();
+      if (!texto) return;
+      texto.split(',').map(n => n.trim()).filter(Boolean).forEach(n => orgsTemp.push(n));
+      input.value = '';
+      renderizarOrgsTemp();
+      input.focus();
+    }
+
+    function moverOrg(idx, dir) {
+      const novoIdx = idx + dir;
+      if (novoIdx < 0 || novoIdx >= orgsTemp.length) return;
+      [orgsTemp[idx], orgsTemp[novoIdx]] = [orgsTemp[novoIdx], orgsTemp[idx]];
+      renderizarOrgsTemp();
+    }
+
+    function removerOrg(idx) {
+      orgsTemp.splice(idx, 1);
+      renderizarOrgsTemp();
+    }
+
+    function renderizarOrgsTemp() {
+      const box = document.getElementById('adm-lista-orgs');
+      if (!orgsTemp.length) {
+        box.innerHTML = '<div class="msg" style="margin:6px 0;">Nenhuma organista adicionada.</div>';
+        return;
+      }
+      box.innerHTML = orgsTemp.map((nome, i) => `
+        <div class="org-item">
+          <span>${i + 1}. ${escaparHtml(nome)}</span>
+          <div class="org-acoes">
+            <button type="button" class="btn-mini" onclick="moverOrg(${i}, -1)" title="Subir">↑</button>
+            <button type="button" class="btn-mini" onclick="moverOrg(${i}, 1)" title="Descer">↓</button>
+            <button type="button" class="btn-mini del" onclick="removerOrg(${i})" title="Remover">×</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function salvarComum() {
+      const nome = document.getElementById('adm-nome').value.trim();
+      const dias = Array.from(document.querySelectorAll('#adm-dias input:checked')).map(cb => Number(cb.value));
+      const temMeiaHora = document.getElementById('adm-meia-hora').checked;
+      const mesIni = Number(document.getElementById('adm-mes-ini').value);
+      const anoIni = Number(document.getElementById('adm-ano-ini').value) || anoPadrao;
+      const mesFim = Number(document.getElementById('adm-mes-fim').value);
+      const anoFim = Number(document.getElementById('adm-ano-fim').value) || anoPadrao;
+      const fb = document.getElementById('adm-feedback');
+
+      if (!nome) {
+        fb.textContent = 'Informe o nome da comum.';
+        return;
+      }
+      if (!dias.length) {
+        fb.textContent = 'Selecione pelo menos um dia de culto.';
+        return;
+      }
+      if (!orgsTemp.length) {
+        fb.textContent = 'Adicione pelo menos uma organista.';
+        return;
+      }
+
+      const novaComum = { nome, dias, temMeiaHora, organistas: [...orgsTemp], mesIni, anoIni, mesFim, anoFim };
+      const idx = dados.comuns.findIndex(c => c.nome.toLowerCase() === nome.toLowerCase());
+      if (idx >= 0) dados.comuns[idx] = novaComum;
+      else dados.comuns.push(novaComum);
+
+      dados.selecionada = nome;
+      persistir(true);
+      renderizarListaAdm();
+      renderizarRodizio();
+      fb.textContent = `Comum "${nome}" salva e arquivo atualizado baixado!`;
+      setTimeout(() => { fb.textContent = ''; }, 4000);
+    }
+
+    function editarComum(nome) {
+      const c = dados.comuns.find(x => x.nome === nome);
+      if (!c) return;
+      document.getElementById('adm-nome').value = c.nome;
+      document.getElementById('adm-meia-hora').checked = c.temMeiaHora !== false;
+      document.querySelectorAll('#adm-dias input').forEach(cb => {
+        cb.checked = c.dias.includes(Number(cb.value));
+      });
+      document.getElementById('adm-mes-ini').value = c.mesIni;
+      document.getElementById('adm-ano-ini').value = c.anoIni;
+      document.getElementById('adm-mes-fim').value = c.mesFim;
+      document.getElementById('adm-ano-fim').value = c.anoFim;
+      orgsTemp = [...c.organistas];
+      renderizarOrgsTemp();
+      document.getElementById('adm-feedback').textContent = `Editando "${c.nome}". Clique em "Salvar no Rodízio" para guardar.`;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function excluirComum(nome) {
+      dados.comuns = dados.comuns.filter(c => c.nome !== nome);
+      if (dados.selecionada === nome) {
+        dados.selecionada = dados.comuns[0] ? dados.comuns[0].nome : '';
+      }
+      persistir(true);
+      renderizarListaAdm();
+      renderizarRodizio();
+    }
+
+    function renderizarListaAdm() {
+      const box = document.getElementById('adm-lista-comuns');
+      if (!dados.comuns.length) {
+        box.innerHTML = '<div class="msg">Nenhuma comum cadastrada.</div>';
+        return;
+      }
+      box.innerHTML = dados.comuns.map(c => {
+        const diasTxt = c.dias.map(d => DIAS_CURTOS[d]).join(', ');
+        const modoTxt = c.temMeiaHora !== false ? 'Meia Hora + Culto' : 'Apenas Culto';
+        const nomeArg = escaparJsArg(c.nome);
+        return `
+          <div class="item-adm">
+            <div>
+              <b>${escaparHtml(c.nome)}</b><br>
+              <small>${diasTxt} • ${modoTxt} • ${c.organistas.length} organista(s)</small>
+            </div>
+            <div style="display:flex; gap:6px; flex-shrink:0;">
+              <button type="button" class="btn-editar" onclick="editarComum('${nomeArg}')">Editar</button>
+              <button type="button" class="btn-excluir" onclick="excluirComum('${nomeArg}')">Excluir</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderizarRodizio() {
+      const chipsBox = document.getElementById('lista-chips-comuns');
+      const resBox = document.getElementById('escala-resultado');
+
+      if (!dados.comuns.length) {
+        chipsBox.innerHTML = '';
+        resBox.innerHTML = 'Nenhuma comum cadastrada. Vá em <b>Painel ADM</b> para adicionar.';
+        return;
+      }
+
+      if (!dados.comuns.some(c => c.nome === dados.selecionada)) {
+        dados.selecionada = dados.comuns[0].nome;
+      }
+
+      chipsBox.innerHTML = dados.comuns.map(c => `
+        <button type="button" class="chip-comum ${c.nome === dados.selecionada ? 'selecionada' : ''}" onclick="selecionarComum('${escaparJsArg(c.nome)}')">${escaparHtml(c.nome)}</button>
+      `).join('');
+
+      const comum = dados.comuns.find(c => c.nome === dados.selecionada);
+      const usaMeiaHora = comum.temMeiaHora !== false;
+      let html = '';
+      let ordemGlobal = 0;
+
+      for (let a = comum.anoIni; a <= comum.anoFim; a++) {
+        for (let m = 0; m <= 11; m++) {
+          if (a === comum.anoIni && m < comum.mesIni) continue;
+          if (a === comum.anoFim && m > comum.mesFim) continue;
+          const ultimoDia = new Date(a, m + 1, 0).getDate();
+          let linhasMes = '';
+
+          for (let d = 1; d <= ultimoDia; d++) {
+            const dt = new Date(a, m, d);
+            if (comum.dias.includes(dt.getDay())) {
+              const diaFmt = String(d).padStart(2, '0');
+              const mesFmt = String(m + 1).padStart(2, '0');
+              const diaSemFmt = DIAS_CURTOS[dt.getDay()];
+
+              if (usaMeiaHora) {
+                const orgMeiaHora = comum.organistas[ordemGlobal % comum.organistas.length];
+                ordemGlobal++;
+                const orgCulto = comum.organistas[ordemGlobal % comum.organistas.length];
+                ordemGlobal++;
+                linhasMes += `
+                  <div class="culto-item">
+                    <span class="data-dia">${diaFmt}/${mesFmt} <span class="dia-semana-pill">${diaSemFmt}</span></span>
+                    <div class="funcoes-box">
+                      <div class="funcao-linha"><span class="tag-funcao">Meia Hora</span><span class="organista">${escaparHtml(orgMeiaHora)}</span></div>
+                      <div class="funcao-linha"><span class="tag-funcao">Culto</span><span class="organista">${escaparHtml(orgCulto)}</span></div>
+                    </div>
+                  </div>`;
+              } else {
+                const orgCulto = comum.organistas[ordemGlobal % comum.organistas.length];
+                ordemGlobal++;
+                linhasMes += `
+                  <div class="culto-item">
+                    <span class="data-dia">${diaFmt}/${mesFmt} <span class="dia-semana-pill">${diaSemFmt}</span></span>
+                    <div class="funcoes-box">
+                      <div class="funcao-linha"><span class="tag-funcao">Culto</span><span class="organista">${escaparHtml(orgCulto)}</span></div>
+                    </div>
+                  </div>`;
+              }
+            }
+          }
+
+          if (linhasMes) {
+            html += `<div class="mes-titulo">${MESES[m]} / ${a}</div>${linhasMes}`;
+          }
+        }
+      }
+
+      resBox.innerHTML = html || '<div class="msg">Nenhuma data encontrada para o período.</div>';
+    }
+
+    function selecionarComum(nome) {
+      dados.selecionada = nome;
+      persistir(false);
+      renderizarRodizio();
+    }
+
+    preencherMeses();
+    ativarTela('ver');
+    renderizarListaAdm();
+    atualizarAvisoStorage();
+  </script>
+
+
+</body></html>
